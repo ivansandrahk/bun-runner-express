@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Store facts (name, WhatsApp number, delivery fee, hours) live only in `src/lib/store-config.ts` and the menu only in `src/lib/menu.ts` — one place to edit, no copies in components.
+- Money is integer cents everywhere; format only at display with `formatBRL` — avoids float rounding in totals.
+- Order rules (totals, validation, WhatsApp message) are pure functions in `src/lib/cart.ts`, tested in `src/test/cart.test.ts` — components only call them.
