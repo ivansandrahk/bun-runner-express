@@ -5,6 +5,8 @@ import {
   buildWhatsAppUrl,
   computeTotals,
   formatBRL,
+  nextStatus,
+  priceOrderItems,
   validateOrder,
   type CartLine,
   type OrderDetails,
@@ -60,5 +62,30 @@ describe("cart", () => {
     expect(buildWhatsAppUrl("+55 (11) 91234-5678", "Olá, pedido")).toBe(
       "https://wa.me/5511912345678?text=Ol%C3%A1%2C%20pedido",
     );
+  });
+
+  it("prices an order from the menu, never from what the browser sent", () => {
+    const menu = (id: string) =>
+      id === "classico" ? { name: "Clássico Brasa", priceCents: 2890 } : undefined;
+    expect(
+      priceOrderItems(
+        [
+          { id: "classico", quantity: 1 },
+          { id: "classico", quantity: 2 },
+        ],
+        menu,
+      ),
+    ).toEqual([{ id: "classico", name: "Clássico Brasa", priceCents: 2890, quantity: 3 }]);
+    expect(priceOrderItems([{ id: "inexistente", quantity: 1 }], menu)).toBeNull();
+    expect(priceOrderItems([{ id: "classico", quantity: 0 }], menu)).toBeNull();
+  });
+
+  it("moves an order step by step and skips delivery for pickup", () => {
+    expect(nextStatus("novo", "entrega")).toBe("em_preparo");
+    expect(nextStatus("em_preparo", "entrega")).toBe("saiu_para_entrega");
+    expect(nextStatus("em_preparo", "retirada")).toBe("concluido");
+    expect(nextStatus("saiu_para_entrega", "entrega")).toBe("concluido");
+    expect(nextStatus("concluido", "entrega")).toBeNull();
+    expect(nextStatus("cancelado", "retirada")).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Bike, Clock, Flame, ShoppingBag } from "lucide-react";
 
+import heroVideo from "@/assets/hero-brasa.mp4.asset.json";
 import heroBurger from "@/assets/hero-burger.webp";
 import { useCart } from "@/components/cart-context";
 import { CartSheet } from "@/components/cart-sheet";
@@ -75,6 +76,18 @@ function Index() {
           height={900}
           className="absolute inset-0 -z-10 size-full object-cover object-[78%_center]"
         />
+        {/* Fumaça e brasas em repetição; quem prefere menos movimento vê só a foto. */}
+        <video
+          src={heroVideo.url}
+          poster={heroBurger}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          tabIndex={-1}
+          className="absolute inset-0 -z-10 size-full object-cover object-[78%_center] motion-reduce:hidden"
+        />
         <div className="absolute inset-0 -z-10 bg-background/45 md:hidden" />
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="mx-auto flex min-h-[min(78vh,42rem)] max-w-6xl flex-col justify-end px-4 pb-14 pt-24 sm:px-6 md:justify-center md:pb-24">
@@ -141,7 +154,10 @@ function Index() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Brand />
           <p>
-            {STORE.hours} · Entrega {formatBRL(STORE.deliveryFeeCents)}
+            {STORE.hours} · Entrega {formatBRL(STORE.deliveryFeeCents)} ·{" "}
+            <Link to="/painel" className="underline-offset-4 hover:text-foreground hover:underline">
+              Painel da loja
+            </Link>
           </p>
         </div>
       </footer>

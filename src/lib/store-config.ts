@@ -4,7 +4,7 @@ export const STORE = {
   tagline: "Smash burgers na brasa, entregues quentes na sua porta.",
   // Somente números, com código do país e DDD (ex.: 5511912345678).
   // Vazio: o WhatsApp abre para o cliente escolher o contato.
-  whatsappNumber: "",
+  whatsappNumber: "5584987065678",
   deliveryFeeCents: 600,
   deliveryTime: "30–45 min",
   hours: "Todos os dias, 18h às 23h30",

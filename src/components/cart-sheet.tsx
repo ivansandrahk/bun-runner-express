@@ -1,7 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { MessageCircle, ShoppingBag, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { CircleCheck, MessageCircle, Send, ShoppingBag, Trash2 } from "lucide-react";
 
 import { useCart } from "@/components/cart-context";
 import { QuantityStepper } from "@/components/quantity-stepper";
@@ -20,6 +21,7 @@ import {
   type OrderDetails,
   type PaymentMethod,
 } from "@/lib/cart";
+import { createOrder } from "@/lib/orders.functions";
 import { STORE } from "@/lib/store-config";
 import { cn } from "@/lib/utils";
 
@@ -79,11 +81,19 @@ export function CartSheet() {
   const { lines, isOpen, setOpen, add, decrement, remove, clear } = useCart();
   const [details, setDetails] = useState<OrderDetails>(EMPTY_DETAILS);
   const [error, setError] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<{ orderNumber: number; whatsappUrl: string } | null>(null);
+  const submitOrder = useServerFn(createOrder);
+  const mutation = useMutation({ mutationFn: submitOrder });
 
   const totals = computeTotals(lines, details.mode, STORE.deliveryFeeCents);
   const update = (patch: Partial<OrderDetails>) => {
     setDetails((prev) => ({ ...prev, ...patch }));
     setError(null);
+  };
+
+  const handleOpenChange = (open: boolean) => {
+    setOpen(open);
+    if (!open) setPlaced(null);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -94,25 +104,60 @@ export function CartSheet() {
       return;
     }
     const message = buildOrderMessage(STORE.name, lines, details, STORE.deliveryFeeCents);
-    window.open(buildWhatsAppUrl(STORE.whatsappNumber, message), "_blank", "noopener,noreferrer");
-    clear();
-    setOpen(false);
-    toast.success("Pedido pronto no WhatsApp", {
-      description: "Toque em enviar na conversa para confirmar.",
-    });
+    mutation.mutate(
+      { data: { items: lines.map(({ id, quantity }) => ({ id, quantity })), details } },
+      {
+        onSuccess: (result) => {
+          if (!result.ok) {
+            setError(result.error);
+            return;
+          }
+          setPlaced({
+            orderNumber: result.orderNumber,
+            whatsappUrl: buildWhatsAppUrl(
+              STORE.whatsappNumber,
+              `Pedido nº ${result.orderNumber}\n\n${message}`,
+            ),
+          });
+          clear();
+          setDetails(EMPTY_DETAILS);
+        },
+        onError: () => setError("Não foi possível enviar o pedido. Tente de novo."),
+      },
+    );
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={setOpen}>
+    <Sheet open={isOpen} onOpenChange={handleOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b border-border px-6 py-5 text-left">
           <SheetTitle className="font-display text-3xl uppercase tracking-wide">
             Sua sacola
           </SheetTitle>
-          <SheetDescription>Confira os itens e envie o pedido pelo WhatsApp.</SheetDescription>
+          <SheetDescription>Confira os itens e envie o seu pedido.</SheetDescription>
         </SheetHeader>
 
-        {lines.length === 0 ? (
+        {placed ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+            <span className="grid size-16 place-items-center rounded-full bg-secondary text-primary">
+              <CircleCheck className="size-8" />
+            </span>
+            <h3 className="font-display text-4xl uppercase tracking-wide">
+              Pedido #{placed.orderNumber} recebido
+            </h3>
+            <p className="text-muted-foreground">
+              Já estamos com o seu pedido. Tempo estimado: {STORE.deliveryTime}.
+            </p>
+            <Button asChild variant="ember" className="rounded-full">
+              <a href={placed.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                <MessageCircle /> Falar com a loja no WhatsApp
+              </a>
+            </Button>
+            <Button variant="ghost" className="rounded-full" onClick={() => handleOpenChange(false)}>
+              Fechar
+            </Button>
+          </div>
+        ) : lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <span className="grid size-16 place-items-center rounded-full bg-secondary text-primary">
               <ShoppingBag className="size-7" />
@@ -256,8 +301,14 @@ export function CartSheet() {
                   {error}
                 </p>
               ) : null}
-              <Button type="submit" variant="ember" size="xl" className="w-full">
-                <MessageCircle /> Enviar pedido pelo WhatsApp
+              <Button
+                type="submit"
+                variant="ember"
+                size="xl"
+                className="w-full"
+                disabled={mutation.isPending}
+              >
+                <Send /> {mutation.isPending ? "Enviando…" : "Enviar pedido"}
               </Button>
             </div>
           </form>

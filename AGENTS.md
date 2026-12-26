@@ -34,3 +34,5 @@ use the editor.
 - Store facts (name, WhatsApp number, delivery fee, hours) live only in `src/lib/store-config.ts` and the menu only in `src/lib/menu.ts` — one place to edit, no copies in components.
 - Money is integer cents everywhere; format only at display with `formatBRL` — avoids float rounding in totals.
 - Order rules (totals, validation, WhatsApp message) are pure functions in `src/lib/cart.ts`, tested in `src/test/cart.test.ts` — components only call them.
+- Orders live in the Lovable Cloud `orders` table and are written only by `createOrder` in `src/lib/orders.functions.ts`, which re-prices items from the menu — the browser has no write access, so totals cannot be forged.
+- The owner panel sits under `src/routes/_authenticated/`; access is the `admin` role in `user_roles`, granted to the first account that signs in via `claim_first_admin()` — no hardcoded owner email.
