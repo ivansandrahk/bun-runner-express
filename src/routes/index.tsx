@@ -171,11 +171,11 @@ function CategoryNav({
         headerHidden ? "top-0" : "top-16",
       )}
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-        <div className="max-w-full overflow-x-auto">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:py-3">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 lg:mx-0 lg:min-w-0 lg:flex-1 lg:px-0">
           <div
             ref={containerRef}
-            className="relative inline-flex gap-1 rounded-full border border-border bg-secondary/70 p-1"
+            className="relative inline-flex w-max items-center gap-1 rounded-full border border-border bg-secondary/70 p-1"
           >
             {ready ? (
               <span
@@ -192,12 +192,17 @@ function CategoryNav({
                   ref={setItemRef(index)}
                   href={`#${category.id}`}
                   aria-current={active ? "true" : undefined}
-                  onClick={() => {
+                  onClick={(e) => {
                     lockUntilRef.current = Date.now() + 700;
                     setActiveId(category.id);
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      inline: "center",
+                      block: "nearest",
+                    });
                   }}
                   className={cn(
-                    "relative z-10 shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-200",
+                    "relative z-10 shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:px-4 sm:text-sm",
                     active
                       ? cn("text-primary-foreground", !ready && "bg-primary")
                       : "text-muted-foreground hover:text-foreground",
@@ -210,12 +215,14 @@ function CategoryNav({
           </div>
         </div>
 
-        <WeightedPriceSlider
-          min={MIN_PRICE_REAIS}
-          max={MAX_PRICE_REAIS}
-          value={maxPrice}
-          onChange={onMaxPriceChange}
-        />
+        <div className="flex shrink-0 items-center justify-end">
+          <WeightedPriceSlider
+            min={MIN_PRICE_REAIS}
+            max={MAX_PRICE_REAIS}
+            value={maxPrice}
+            onChange={onMaxPriceChange}
+          />
+        </div>
       </div>
     </nav>
   );
@@ -349,7 +356,7 @@ function Index() {
                 {category.label}
               </h2>
               {items.length > 0 ? (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-5">
                   {items.map((item) => (
                     <ProductCard key={item.id} item={item} />
                   ))}

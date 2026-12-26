@@ -192,6 +192,13 @@
   background-image: var(--gradient-hero-bottom), var(--gradient-hero);
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);

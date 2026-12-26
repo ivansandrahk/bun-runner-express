@@ -31,8 +31,11 @@ export function useSlidingIndicator(activeIndex: number) {
       const item = itemRefs.current[activeIndex];
       if (!container || !item) return;
 
+      const containerWidth = container.offsetWidth;
+      if (containerWidth === 0 || item.offsetWidth === 0) return;
+
       const left = item.offsetLeft;
-      const right = Math.max(0, container.scrollWidth - (item.offsetLeft + item.offsetWidth));
+      const right = Math.max(0, containerWidth - (item.offsetLeft + item.offsetWidth));
 
       setMetrics((prev) => ({
         left,
@@ -53,11 +56,28 @@ export function useSlidingIndicator(activeIndex: number) {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || typeof ResizeObserver === "undefined") return;
+    if (!container) return;
 
-    const ro = new ResizeObserver(() => measure("none"));
-    ro.observe(container);
-    return () => ro.disconnect();
+    const handleResize = () => measure("none");
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(handleResize);
+      ro.observe(container);
+    }
+    window.addEventListener("resize", handleResize);
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) measure("none");
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+      window.removeEventListener("resize", handleResize);
+    };
   }, [measure]);
 
   const setItemRef = useCallback(
@@ -94,5 +114,6 @@ export function useSlidingIndicator(activeIndex: number) {
     setItemRef,
     indicatorStyle,
     ready: metrics.ready,
+    activeItemRef: itemRefs.current[activeIndex] ?? null,
   };
 }
