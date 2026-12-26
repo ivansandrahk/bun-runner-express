@@ -59,8 +59,8 @@ function Brand() {
   );
 }
 
-const MIN_PRICE_REAIS = 10;
-const MAX_PRICE_REAIS = 40;
+const MIN_PRICE_REAIS = 5;
+const MAX_PRICE_REAIS = 60;
 
 type SortMode = "destaques" | "valor" | "nome";
 
