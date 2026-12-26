@@ -6,6 +6,7 @@ import { CircleCheck, MessageCircle, Send, ShoppingBag, Trash2 } from "lucide-re
 
 import { useCart } from "@/components/cart-context";
 import { QuantityStepper } from "@/components/quantity-stepper";
+import { useSlidingIndicator } from "@/components/sliding-indicator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,25 +45,47 @@ interface SegmentedProps<T extends string> {
 }
 
 function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
+  const { containerRef, setItemRef, indicatorStyle, ready } = useSlidingIndicator(activeIndex);
+
   return (
-    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full bg-secondary p-1">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "h-9 flex-1 cursor-pointer rounded-full text-sm font-semibold transition-colors",
-            value === option.value
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
+    <div
+      ref={containerRef}
+      role="radiogroup"
+      aria-label={label}
+      className="relative flex gap-1 rounded-full bg-secondary p-1"
+    >
+      {ready ? (
+        <span
+          aria-hidden="true"
+          style={indicatorStyle}
+          className="pointer-events-none absolute top-1 bottom-1 rounded-full bg-primary motion-reduce:transition-none"
+        />
+      ) : null}
+      {options.map((option, index) => {
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            ref={setItemRef(index)}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "relative z-10 h-9 flex-1 cursor-pointer rounded-full text-sm font-semibold transition-colors duration-200",
+              selected
+                ? cn("text-primary-foreground", !ready && "bg-primary")
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

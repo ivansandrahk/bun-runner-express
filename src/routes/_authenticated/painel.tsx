@@ -61,10 +61,65 @@ export const Route = createFileRoute("/_authenticated/painel")({
   loader: ({ context }) => {
     void context.queryClient.ensureQueryData(panelQuery);
   },
+  pendingComponent: PanelSkeleton,
   component: PanelPage,
   errorComponent: PanelError,
   notFoundComponent: PanelNotFound,
 });
+
+function OrderCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-2">
+          <div className="skeleton-shimmer h-8 w-36 rounded-lg" />
+          <div className="skeleton-shimmer h-4 w-24 rounded-md" />
+        </div>
+        <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+      </div>
+      <div className="space-y-2 pt-1">
+        <div className="skeleton-shimmer h-4 w-full rounded-md" />
+        <div className="skeleton-shimmer h-4 w-4/5 rounded-md" />
+      </div>
+      <div className="space-y-2 border-t border-border pt-3">
+        <div className="skeleton-shimmer h-4 w-3/4 rounded-md" />
+        <div className="skeleton-shimmer h-4 w-1/2 rounded-md" />
+        <div className="skeleton-shimmer mt-2 h-6 w-28 rounded-md" />
+      </div>
+      <div className="flex gap-2 border-t border-border pt-4">
+        <div className="skeleton-shimmer h-10 flex-1 rounded-full" />
+        <div className="skeleton-shimmer h-10 w-24 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+function PanelSkeleton() {
+  return (
+    <div className="min-h-screen bg-background" aria-busy="true" aria-label="Carregando pedidos">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <div className="skeleton-shimmer size-9 rounded-xl" />
+            <div className="skeleton-shimmer h-7 w-36 rounded-lg" />
+          </div>
+          <div className="skeleton-shimmer h-9 w-24 rounded-full" />
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
+        <div className="skeleton-shimmer h-11 w-64 rounded-xl" />
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <OrderCardSkeleton />
+          <OrderCardSkeleton />
+          <OrderCardSkeleton />
+        </div>
+      </main>
+    </div>
+  );
+}
 
 const ADVANCE_LABELS: Record<OrderStatus, string> = {
   novo: "Novo",
@@ -139,7 +194,7 @@ function OrderCard({ order }: { order: PanelOrder }) {
     <article
       data-testid={`pedido-${order.orderNumber}`}
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border bg-card p-5",
+        "reveal-content flex flex-col gap-4 rounded-2xl border bg-card p-5",
         order.status === "novo" ? "border-primary" : "border-border",
         open ? "" : "opacity-70",
       )}
